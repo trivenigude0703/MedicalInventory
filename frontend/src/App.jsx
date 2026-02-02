@@ -1,35 +1,72 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
+import { useEffect } from 'react';
+import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import Layout from './components/Layout';
+import Landing from './pages/Landing';
+import Login from './pages/Login';
+import Register from './pages/Register';
+import Dashboard from './pages/Dashboard';
+import MedicineList from './pages/MedicineList';
+import MedicineForm from './pages/MedicineForm';
+import StockManage from './pages/StockManage';
+import ExpiryManage from './pages/ExpiryManage';
+import SupplierManage from './pages/SupplierManage';
+import SupplierForm from './pages/SupplierForm';
+import PurchaseOrder from './pages/PurchaseOrder';
+import OrderForm from './pages/OrderForm';
+import UserForm from './pages/UserForm';
+import SalesRecord from './pages/SalesRecord';
+import Reports from './pages/Reports';
+import Notifications from './pages/Notifications';
+import UserManage from './pages/UserManage';
+import ActivityLogs from './pages/ActivityLogs';
+import Settings from './pages/Settings';
+import Help from './pages/Help';
 
 function App() {
-  const [count, setCount] = useState(0)
+  useEffect(() => {
+    const theme = localStorage.getItem('theme');
+    if (theme === 'dark') {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+  }, []);
 
   return (
-    <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.jsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
-  )
+    <Router>
+      <Routes>
+        {/* Public Routes */}
+        <Route path="/" element={<Landing />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
+
+        {/* Protected Routes (with Layout) */}
+        <Route element={<Layout />}>
+            <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/medicines" element={<MedicineList />} />
+            <Route path="/medicines/add" element={<MedicineForm />} />
+            <Route path="/medicines/edit/:id" element={<MedicineForm />} />
+            <Route path="/stock" element={<StockManage />} />
+            <Route path="/expiry" element={<ExpiryManage />} />
+            <Route path="/suppliers" element={<SupplierManage />} />
+            <Route path="/suppliers/add" element={<SupplierForm />} />
+            <Route path="/suppliers/edit/:id" element={<SupplierForm />} />
+            <Route path="/orders" element={<PurchaseOrder />} />
+            <Route path="/orders/add" element={<OrderForm />} />
+            <Route path="/orders/edit/:id" element={<OrderForm />} />
+            <Route path="/sales" element={<SalesRecord />} />
+            <Route path="/reports" element={<Reports />} />
+            <Route path="/notifications" element={<Notifications />} />
+            <Route path="/users" element={<UserManage />} />
+            <Route path="/users/add" element={<UserForm />} />
+            <Route path="/users/edit/:id" element={<UserForm />} />
+            <Route path="/logs" element={<ActivityLogs />} />
+            <Route path="/settings" element={<Settings />} />
+            <Route path="/help" element={<Help />} />
+        </Route>
+      </Routes>
+    </Router>
+  );
 }
 
-export default App
+export default App;
