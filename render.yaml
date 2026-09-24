@@ -10,25 +10,24 @@ services:
     envVars:
       - key: PORT
         value: 10000
-      - key: MONGO_URI
-        sync: false          # Set this secret in the Render dashboard
-      - key: JWT_SECRET
-        sync: false          # Set this secret in the Render dashboard
       - key: NODE_ENV
         value: production
+      - key: MONGO_URI
+        sync: false
+      - key: JWT_SECRET
+        sync: false
 
   # ─── Frontend (React + Vite → static site) ────────────────────────────────────
-  - type: web
+  - type: static
     name: medical-inventory-frontend
-    runtime: static
     rootDir: frontend
-    buildCommand: npm install && npm run build
+    buildCommand: npm install; npm run build
     staticPublishPath: dist
-    plan: free
+    pullRequestPreviewsEnabled: false
     routes:
       - type: rewrite
         source: /*
         destination: /index.html
     envVars:
       - key: VITE_API_URL
-        sync: false          # Set to your backend Render URL in the dashboard
+        sync: false
