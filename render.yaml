@@ -11,15 +11,16 @@ services:
       - key: NODE_ENV
         value: production
       - key: MONGO_URI
-        value: placeholder
+        sync: false
       - key: JWT_SECRET
-        value: placeholder
+        sync: false
 
-  - type: static
+  - type: web
     name: medical-inventory-frontend
+    runtime: static
     rootDir: frontend
-    buildCommand: "npm install && npm run build"
-    staticPublishPath: dist
+    buildCommand: npm install && npm run build
+    staticPublishPath: ./dist
     routes:
       - type: rewrite
         source: /*
