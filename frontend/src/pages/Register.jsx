@@ -1,10 +1,13 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import axios from 'axios';
 
 const Register = () => {
     const [formData, setFormData] = useState({
         name: '', email: '', password: '', role: 'staff'
     });
+    const [error, setError] = useState('');
+    const [loading, setLoading] = useState(false);
     const navigate = useNavigate();
 
     const handleChange = (e) => {
@@ -13,12 +16,16 @@ const Register = () => {
 
     const handleRegister = async (e) => {
         e.preventDefault();
+        setError('');
+        setLoading(true);
         try {
-            // Placeholder backend call
-            // await axios.post('http://localhost:5000/api/auth/register', formData);
+            await axios.post('http://localhost:5000/api/auth/register', formData);
+            alert('Account created successfully! Please log in.');
             navigate('/login');
-        } catch (error) {
-            alert('Registration Failed');
+        } catch (err) {
+            setError(err.response?.data?.message || 'Registration failed. Please try again.');
+        } finally {
+            setLoading(false);
         }
     };
 
@@ -30,6 +37,11 @@ const Register = () => {
             <div className="absolute inset-0 backdrop-blur-[2px]"></div>
             <div className="relative z-10 w-full max-w-md p-8">
                 <h2 className="text-3xl font-bold text-center text-primary mb-8">Create Account</h2>
+                {error && (
+                    <div className="mb-4 px-4 py-3 bg-red-100 border border-red-300 text-red-700 rounded-lg text-sm">
+                        {error}
+                    </div>
+                )}
                 <form onSubmit={handleRegister} className="space-y-6">
                     <div>
                         <label className="block text-primary font-bold mb-2">Full Name</label>
@@ -69,8 +81,12 @@ const Register = () => {
                             <option value="admin">Admin</option>
                         </select>
                     </div>
-                    <button type="submit" className="w-full bg-primary hover:bg-teal-700 text-white font-bold py-3 rounded-lg transition duration-300 shadow-lg shadow-teal-700/30">
-                        Register
+                    <button 
+                        type="submit" 
+                        disabled={loading}
+                        className="w-full bg-primary hover:bg-teal-700 disabled:opacity-60 disabled:cursor-not-allowed text-white font-bold py-3 rounded-lg transition duration-300 shadow-lg shadow-teal-700/30"
+                    >
+                        {loading ? 'Creating Account...' : 'Register'}
                     </button>
                     <div className="text-center mt-4">
                         <Link to="/login" className="text-sm text-teal-700 hover:text-teal-900 transition font-medium">Already have an account? Login</Link>

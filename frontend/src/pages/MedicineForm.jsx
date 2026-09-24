@@ -1,43 +1,86 @@
-import { useState, useEffect } from 'react';
-import { Upload, Save, X, Pill, FileText, DollarSign, Calendar, Boxes, Truck } from 'lucide-react';
+import { useState, useEffect, useRef } from 'react';
+import { Upload, Save, X, Pill, FileText, DollarSign, Calendar, Boxes, Truck, ImagePlus, CheckCircle } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
 import axios from 'axios';
 
 const MedicineForm = () => {
     const { id } = useParams();
     const navigate = useNavigate();
+    const fileInputRef = useRef(null);
+
     const [formData, setFormData] = useState({
-        name: '', brand: '', category: '', batchNumber: '', 
-        expiryDate: '', quantity: '', unitPrice: '', supplier: ''
+        name: '', brand: '', category: '', batchNumber: '',
+        expiryDate: '', quantity: '', unitPrice: '', supplier: '', description: ''
     });
+    const [imagePreview, setImagePreview] = useState(null); // base64 or existing URL
+    const [imageName, setImageName]     = useState('');
+    const [dragOver, setDragOver]       = useState(false);
 
     useEffect(() => {
-        if (id) {
-            fetchMedicineDetails();
-        }
+        if (id) fetchMedicineDetails();
     }, [id]);
 
     const fetchMedicineDetails = async () => {
         try {
             const userInfo = JSON.parse(localStorage.getItem('userInfo'));
-            const config = {
-                headers: {
-                    Authorization: `Bearer ${userInfo?.token}`,
-                },
-            };
+            const config = { headers: { Authorization: `Bearer ${userInfo?.token}` } };
             const { data } = await axios.get(`http://localhost:5000/api/medicines/${id}`, config);
-            // Format date for input
             if (data.expiryDate) {
                 data.expiryDate = new Date(data.expiryDate).toISOString().split('T')[0];
             }
             setFormData(data);
+            if (data.image) setImagePreview(data.image);
         } catch (error) {
             console.error('Error fetching medicine details', error);
         }
     };
 
     const handleChange = (e) => {
-        setFormData({...formData, [e.target.name]: e.target.value});
+        setFormData({ ...formData, [e.target.name]: e.target.value });
+    };
+
+    // Convert a File to base64 string
+    const fileToBase64 = (file) => {
+        return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload  = () => resolve(reader.result);
+            reader.onerror = reject;
+            reader.readAsDataURL(file);
+        });
+    };
+
+    const processFile = async (file) => {
+        if (!file) return;
+        if (!file.type.startsWith('image/')) {
+            alert('Please select a valid image file (PNG, JPG, GIF, SVG).');
+            return;
+        }
+        if (file.size > 5 * 1024 * 1024) {
+            alert('Image size must be less than 5MB.');
+            return;
+        }
+        const base64 = await fileToBase64(file);
+        setImagePreview(base64);
+        setImageName(file.name);
+        setFormData(prev => ({ ...prev, image: base64 }));
+    };
+
+    const handleFileChange = (e) => {
+        processFile(e.target.files[0]);
+    };
+
+    const handleDrop = (e) => {
+        e.preventDefault();
+        setDragOver(false);
+        processFile(e.dataTransfer.files[0]);
+    };
+
+    const handleRemoveImage = (e) => {
+        e.stopPropagation();
+        setImagePreview(null);
+        setImageName('');
+        setFormData(prev => ({ ...prev, image: '' }));
+        if (fileInputRef.current) fileInputRef.current.value = '';
     };
 
     const handleSubmit = async (e) => {
@@ -50,7 +93,6 @@ const MedicineForm = () => {
                     Authorization: `Bearer ${userInfo?.token}`,
                 },
             };
-
             if (id) {
                 await axios.put(`http://localhost:5000/api/medicines/${id}`, formData, config);
             } else {
@@ -59,9 +101,7 @@ const MedicineForm = () => {
             navigate('/medicines');
         } catch (error) {
             console.error('Error saving medicine', error);
-            alert('Failed to save medicine. Make sure you are logged in.');
-            // For demo purposes, still navigate if it fails
-            navigate('/medicines');
+            alert(error.response?.data?.message || 'Failed to save medicine. Make sure you are logged in.');
         }
     };
 
@@ -73,7 +113,7 @@ const MedicineForm = () => {
                     <X size={24} />
                 </button>
             </div>
-            
+
             <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 {/* Left Column - Basic Details */}
                 <div className="lg:col-span-2 space-y-6">
@@ -103,24 +143,87 @@ const MedicineForm = () => {
                             </div>
                             <div className="md:col-span-2">
                                 <label className="block text-gray-700 font-medium mb-2">Description</label>
-                                <textarea name="description" rows="3" placeholder="Enter medicine description..." className="w-full input-field"></textarea>
+                                <textarea
+                                    name="description"
+                                    rows="3"
+                                    placeholder="Enter medicine description..."
+                                    value={formData.description}
+                                    onChange={handleChange}
+                                    className="w-full input-field"
+                                />
                             </div>
                         </div>
                     </div>
 
+                    {/* Image Upload */}
                     <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
                         <h2 className="text-xl font-bold text-gray-800 mb-4 flex items-center gap-2">
-                            <Upload className="text-primary" size={20} />
+                            <ImagePlus className="text-primary" size={20} />
                             Medicine Image
                         </h2>
-                        <div className="border-2 border-dashed border-gray-300 rounded-lg p-8 flex flex-col items-center justify-center text-gray-500 hover:border-primary hover:bg-teal-50 transition cursor-pointer group">
-                            <div className="bg-gray-100 p-4 rounded-full group-hover:bg-white transition">
-                                <Upload size={32} className="text-gray-400 group-hover:text-primary" />
+
+                        {imagePreview ? (
+                            /* Preview State */
+                            <div className="relative rounded-lg overflow-hidden border-2 border-teal-400 bg-teal-50">
+                                <img
+                                    src={imagePreview}
+                                    alt="Medicine preview"
+                                    className="w-full max-h-56 object-contain p-2"
+                                />
+                                <div className="flex items-center justify-between px-4 py-2 bg-teal-100 border-t border-teal-200">
+                                    <span className="flex items-center gap-2 text-teal-700 text-sm font-medium">
+                                        <CheckCircle size={16} />
+                                        {imageName || 'Image loaded'}
+                                    </span>
+                                    <div className="flex gap-2">
+                                        <button
+                                            type="button"
+                                            onClick={() => fileInputRef.current?.click()}
+                                            className="text-xs px-3 py-1 bg-white border border-teal-400 text-teal-700 rounded-md hover:bg-teal-50 transition"
+                                        >
+                                            Change
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={handleRemoveImage}
+                                            className="text-xs px-3 py-1 bg-white border border-red-300 text-red-500 rounded-md hover:bg-red-50 transition"
+                                        >
+                                            Remove
+                                        </button>
+                                    </div>
+                                </div>
                             </div>
-                            <span className="mt-4 font-medium">Click to upload image</span>
-                            <span className="text-xs text-gray-400 mt-1">SVG, PNG, JPG or GIF (max. 800x400px)</span>
-                            <input type="file" className="hidden" />
-                        </div>
+                        ) : (
+                            /* Drop Zone State */
+                            <div
+                                role="button"
+                                tabIndex={0}
+                                onClick={() => fileInputRef.current?.click()}
+                                onKeyDown={(e) => e.key === 'Enter' && fileInputRef.current?.click()}
+                                onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
+                                onDragLeave={() => setDragOver(false)}
+                                onDrop={handleDrop}
+                                className={`border-2 border-dashed rounded-lg p-8 flex flex-col items-center justify-center text-gray-500 cursor-pointer transition
+                                    ${dragOver ? 'border-primary bg-teal-50 scale-[1.01]' : 'border-gray-300 hover:border-primary hover:bg-teal-50'}`}
+                            >
+                                <div className={`p-4 rounded-full transition ${dragOver ? 'bg-white' : 'bg-gray-100 group-hover:bg-white'}`}>
+                                    <Upload size={32} className={`transition ${dragOver ? 'text-primary' : 'text-gray-400'}`} />
+                                </div>
+                                <span className="mt-4 font-medium text-gray-600">
+                                    {dragOver ? 'Drop image here' : 'Click to upload or drag & drop'}
+                                </span>
+                                <span className="text-xs text-gray-400 mt-1">PNG, JPG, GIF or SVG — max 5MB</span>
+                            </div>
+                        )}
+
+                        {/* Hidden file input */}
+                        <input
+                            ref={fileInputRef}
+                            type="file"
+                            accept="image/*"
+                            className="hidden"
+                            onChange={handleFileChange}
+                        />
                     </div>
                 </div>
 

@@ -16,15 +16,15 @@ const getMedicines = async (req, res) => {
 // @route   POST /api/medicines
 // @access  Private
 const addMedicine = async (req, res) => {
-    const { name, brand, category, batchNumber, expiryDate, quantity, unitPrice, supplier } = req.body;
+    const { name, brand, category, batchNumber, expiryDate, quantity, unitPrice, supplier, description, image } = req.body;
 
     if (!name || !batchNumber || !expiryDate || !quantity || !unitPrice) {
-        return res.status(400).json({ message: 'Please details fields' });
+        return res.status(400).json({ message: 'Please fill all required fields' });
     }
 
     try {
         const medicine = await Medicine.create({
-            name, brand, category, batchNumber, expiryDate, quantity, unitPrice, supplier
+            name, brand, category, batchNumber, expiryDate, quantity, unitPrice, supplier, description, image
         });
         res.status(201).json(medicine);
     } catch (error) {

@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import Layout from './components/Layout';
+import ProtectedRoute from './components/ProtectedRoute';
 import Landing from './pages/Landing';
 import Login from './pages/Login';
 import Register from './pages/Register';
@@ -35,34 +36,42 @@ function App() {
   return (
     <Router>
       <Routes>
-        {/* Public Routes */}
+        {/* ── Public Routes ───────────────────────────────────── */}
         <Route path="/" element={<Landing />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
 
-        {/* Protected Routes (with Layout) */}
-        <Route element={<Layout />}>
-            <Route path="/dashboard" element={<Dashboard />} />
-            <Route path="/medicines" element={<MedicineList />} />
-            <Route path="/medicines/add" element={<MedicineForm />} />
+        {/* ── Protected Routes (any logged-in user) ───────────── */}
+        <Route element={<ProtectedRoute />}>
+          <Route element={<Layout />}>
+            <Route path="/dashboard"         element={<Dashboard />} />
+            <Route path="/medicines"          element={<MedicineList />} />
+            <Route path="/medicines/add"      element={<MedicineForm />} />
             <Route path="/medicines/edit/:id" element={<MedicineForm />} />
-            <Route path="/stock" element={<StockManage />} />
-            <Route path="/expiry" element={<ExpiryManage />} />
-            <Route path="/suppliers" element={<SupplierManage />} />
-            <Route path="/suppliers/add" element={<SupplierForm />} />
+            <Route path="/stock"              element={<StockManage />} />
+            <Route path="/expiry"             element={<ExpiryManage />} />
+            <Route path="/sales"              element={<SalesRecord />} />
+            <Route path="/notifications"      element={<Notifications />} />
+            <Route path="/settings"           element={<Settings />} />
+            <Route path="/help"               element={<Help />} />
+          </Route>
+        </Route>
+
+        {/* ── Admin-Only Routes ────────────────────────────────── */}
+        <Route element={<ProtectedRoute adminOnly={true} />}>
+          <Route element={<Layout />}>
+            <Route path="/suppliers"          element={<SupplierManage />} />
+            <Route path="/suppliers/add"      element={<SupplierForm />} />
             <Route path="/suppliers/edit/:id" element={<SupplierForm />} />
-            <Route path="/orders" element={<PurchaseOrder />} />
-            <Route path="/orders/add" element={<OrderForm />} />
-            <Route path="/orders/edit/:id" element={<OrderForm />} />
-            <Route path="/sales" element={<SalesRecord />} />
-            <Route path="/reports" element={<Reports />} />
-            <Route path="/notifications" element={<Notifications />} />
-            <Route path="/users" element={<UserManage />} />
-            <Route path="/users/add" element={<UserForm />} />
-            <Route path="/users/edit/:id" element={<UserForm />} />
-            <Route path="/logs" element={<ActivityLogs />} />
-            <Route path="/settings" element={<Settings />} />
-            <Route path="/help" element={<Help />} />
+            <Route path="/orders"             element={<PurchaseOrder />} />
+            <Route path="/orders/add"         element={<OrderForm />} />
+            <Route path="/orders/edit/:id"    element={<OrderForm />} />
+            <Route path="/reports"            element={<Reports />} />
+            <Route path="/users"              element={<UserManage />} />
+            <Route path="/users/add"          element={<UserForm />} />
+            <Route path="/users/edit/:id"     element={<UserForm />} />
+            <Route path="/logs"               element={<ActivityLogs />} />
+          </Route>
         </Route>
       </Routes>
     </Router>

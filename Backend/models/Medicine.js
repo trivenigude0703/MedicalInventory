@@ -8,8 +8,9 @@ const medicineSchema = new mongoose.Schema({
     expiryDate: { type: Date, required: true },
     quantity: { type: Number, required: true },
     unitPrice: { type: Number, required: true },
-    supplier: { type: mongoose.Schema.Types.ObjectId, ref: 'Supplier' },
-    image: { type: String }, // URL or path
+    description: { type: String },
+    supplier: { type: String }, // supplier name or ObjectId ref
+    image: { type: String }, // base64 or URL
 }, { timestamps: true });
 
 module.exports = mongoose.model('Medicine', medicineSchema);
