@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import axios from 'axios';
+import API from '../api';
 
 const Register = () => {
     const [formData, setFormData] = useState({
@@ -19,7 +19,7 @@ const Register = () => {
         setError('');
         setLoading(true);
         try {
-            await axios.post('http://localhost:5000/api/auth/register', formData);
+            await API.post('/api/auth/register', formData);
             alert('Account created successfully! Please log in.');
             navigate('/login');
         } catch (err) {

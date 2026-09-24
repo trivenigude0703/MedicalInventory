@@ -53,7 +53,7 @@ const Settings = () => {
                     Authorization: `Bearer ${userInfo?.token}`,
                 },
             };
-            await axios.put('http://localhost:5000/api/auth/password', { password }, config);
+            await API.put('/api/auth/password', { password }, config);
             alert('Password updated successfully!');
             setPassword('');
             setConfirmPassword('');

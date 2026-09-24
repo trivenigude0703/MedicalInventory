@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Activity, ArrowDown, ArrowUp, Search } from 'lucide-react';
-import axios from 'axios';
+import API from '../api';
 
 const StockManage = () => {
     const [medicines, setMedicines] = useState([]);
@@ -22,7 +22,7 @@ const StockManage = () => {
             const config = {
                 headers: { Authorization: `Bearer ${userInfo?.token}` },
             };
-            const { data } = await axios.get('http://localhost:5000/api/medicines', config);
+            const { data } = await API.get('/api/medicines', config);
             setMedicines(data);
         } catch (error) {
             console.error('Error fetching medicines', error);
@@ -41,7 +41,7 @@ const StockManage = () => {
                 headers: { Authorization: `Bearer ${userInfo?.token}` },
             };
             
-            await axios.patch(`http://localhost:5000/api/medicines/stock/${selectedMed}`, {
+            await API.patch(`/api/medicines/stock/${selectedMed}`, {
                 action,
                 quantity
             }, config);

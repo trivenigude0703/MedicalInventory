@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Plus, Search, Edit, Trash2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import axios from 'axios';
+import API from '../api';
 
 const MedicineList = () => {
     const [searchTerm, setSearchTerm] = useState('');
@@ -20,7 +20,7 @@ const MedicineList = () => {
                     Authorization: `Bearer ${userInfo?.token}`,
                 },
             };
-            const { data } = await axios.get('http://localhost:5000/api/medicines', config);
+            const { data } = await API.get('/api/medicines', config);
             setMedicines(data);
             setLoading(false);
         } catch (error) {
@@ -45,7 +45,7 @@ const MedicineList = () => {
                         Authorization: `Bearer ${userInfo?.token}`,
                     },
                 };
-                await axios.delete(`http://localhost:5000/api/medicines/${id}`, config);
+                await API.delete(`/api/medicines/${id}`, config);
                 setMedicines(medicines.filter((med) => med._id !== id));
             } catch (error) {
                 console.error('Delete error', error);

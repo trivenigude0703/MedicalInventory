@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { Upload, Save, X, Pill, FileText, DollarSign, Calendar, Boxes, Truck, ImagePlus, CheckCircle } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
-import axios from 'axios';
+import API from '../api';
 
 const MedicineForm = () => {
     const { id } = useParams();
@@ -24,7 +24,7 @@ const MedicineForm = () => {
         try {
             const userInfo = JSON.parse(localStorage.getItem('userInfo'));
             const config = { headers: { Authorization: `Bearer ${userInfo?.token}` } };
-            const { data } = await axios.get(`http://localhost:5000/api/medicines/${id}`, config);
+            const { data } = await API.get(`/api/medicines/${id}`, config);
             if (data.expiryDate) {
                 data.expiryDate = new Date(data.expiryDate).toISOString().split('T')[0];
             }
@@ -94,9 +94,9 @@ const MedicineForm = () => {
                 },
             };
             if (id) {
-                await axios.put(`http://localhost:5000/api/medicines/${id}`, formData, config);
+                await API.put(`/api/medicines/${id}`, formData, config);
             } else {
-                await axios.post('http://localhost:5000/api/medicines', formData, config);
+                await API.post('/api/medicines', formData, config);
             }
             navigate('/medicines');
         } catch (error) {

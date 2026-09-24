@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { UserPlus, Edit, Trash2, Shield } from 'lucide-react';
 import { useNavigate, Link } from 'react-router-dom';
-import axios from 'axios';
+import API from '../api';
 
 const UserManage = () => {
     const navigate = useNavigate();
@@ -20,7 +20,7 @@ const UserManage = () => {
                     Authorization: `Bearer ${userInfo?.token}`,
                 },
             };
-            const { data } = await axios.get('http://localhost:5000/api/auth', config);
+            const { data } = await API.get('/api/auth', config);
             setUsers(data);
             setLoading(false);
         } catch (error) {
@@ -45,7 +45,7 @@ const UserManage = () => {
                         Authorization: `Bearer ${userInfo?.token}`,
                     },
                 };
-                await axios.delete(`http://localhost:5000/api/auth/${id}`, config);
+                await API.delete(`/api/auth/${id}`, config);
                 setUsers(users.filter(user => user._id !== id));
             } catch (error) {
                 console.error('Delete error', error);
